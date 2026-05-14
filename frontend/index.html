@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineBook India – Book Movie Tickets Online</title>
+    <meta name="description" content="Book movie tickets online at the best prices. Choose your seat, show, and theatre with CineBook India.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================== NAVBAR ======================== -->
+<nav class="navbar" id="main-nav">
+    <div class="nav-left">
+        <a href="#" class="logo" id="home-link">
+            <span class="logo-icon">🎬</span>
+            <span class="logo-text">CineBook<span class="logo-accent">India</span></span>
+        </a>
+        <div class="search-bar" id="search-bar-container">
+            <input type="text" id="search-input" placeholder="Search movies, genres..." autocomplete="off">
+            <span class="search-icon">🔍</span>
+            <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+    </div>
+    <div class="nav-right">
+        <a href="#" class="nav-link" id="nav-home">Home</a>
+        <a href="#" class="nav-link" id="nav-my-tickets">🎟 My Tickets</a>
+        <div class="auth-area" id="auth-area">
+            <!-- updated by JS -->
+        </div>
+    </div>
+</nav>
+
+<!-- ======================== MAIN CONTENT ======================== -->
+<main id="app-content">
+    <!-- Views injected by JS -->
+</main>
+
+<!-- ======================== FOOTER ======================== -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-logo">🎬 CineBook<span>India</span></div>
+        <p class="footer-tagline">Your Ultimate Movie Booking Experience</p>
+        <div class="footer-links">
+            <a href="#">About Us</a>
+            <a href="#">Help</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms</a>
+        </div>
+        <p class="footer-copy">© 2026 CineBookIndia. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<!-- ======================== LOGIN MODAL ======================== -->
+<div id="login-modal" class="modal hidden">
+    <div class="modal-content login-modal-content" id="login-modal-box">
+        <button class="modal-close-btn" onclick="auth.closeLoginModal()">✕</button>
+        <div class="login-tabs">
+            <button class="tab-btn active" id="tab-user" onclick="auth.switchTab('user')">🎫 User Login</button>
+            <button class="tab-btn" id="tab-admin" onclick="auth.switchTab('admin')">⚙️ Admin Login</button>
+        </div>
+        <div id="login-form-area">
+            <div class="login-header">
+                <h2 id="login-title">Welcome Back!</h2>
+                <p id="login-subtitle">Login to book your seats</p>
+            </div>
+            <form id="login-form" onsubmit="auth.handleLogin(event)">
+                <div class="form-group">
+                    <label>Email / Phone</label>
+                    <input type="text" id="login-email" placeholder="Enter email or phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password" required>
+                </div>
+                <div class="form-error hidden" id="login-error">Invalid credentials, please try again.</div>
+                <button type="submit" class="primary-btn login-submit-btn" id="login-submit">Login</button>
+            </form>
+            <p class="login-hint" id="login-hint-text">
+                Don&apos;t have an account? <a href="#" class="auth-switch-link" onclick="auth.closeLoginModal();auth.openSignupModal();return false;">Sign Up</a>
+                &nbsp;|&nbsp; Demo: <strong>user / user123</strong>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ======================== SIGN UP MODAL ======================== -->
+<div id="signup-modal" class="modal hidden">
+    <div class="modal-content login-modal-content">
+        <button class="modal-close-btn" onclick="auth.closeSignupModal()">✕</button>
+        <div class="login-header">
+            <h2>Create Account</h2>
+            <p>Join CineBook India & start booking</p>
+        </div>
+        <form id="signup-form" onsubmit="auth.handleSignup(event)">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="signup-name" placeholder="Your full name" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="signup-email-field" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="signup-phone" placeholder="10-digit mobile" maxlength="10" pattern="[0-9]{10}" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="signup-password" placeholder="Min. 6 characters" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" id="signup-confirm" placeholder="Re-enter password" required>
+            </div>
+            <div class="form-error hidden" id="signup-error"></div>
+            <button type="submit" class="primary-btn" style="margin-top:.5rem">🚀 Create Account</button>
+        </form>
+        <p class="login-hint">Already have an account? <a href="#" class="auth-switch-link" onclick="auth.closeSignupModal();auth.openLoginModal();return false;">Login</a></p>
+    </div>
+</div>
+
+<!-- ======================== BOOKING CONFIRMATION MODAL ======================== -->
+<div id="booking-modal" class="modal hidden">
+    <div class="modal-content booking-modal-content">
+        <div class="booking-success-header">
+            <div class="success-icon">✅</div>
+            <h2>Booking Confirmed!</h2>
+            <p>Your ticket has been booked successfully</p>
+        </div>
+        <div class="booking-ticket">
+            <div class="ticket-row">
+                <span class="ticket-label">Booking ID</span>
+                <strong id="modal-booking-id" class="ticket-value booking-id-badge"></strong>
+            </div>
+            <div class="ticket-divider"></div>
+            <div class="ticket-row">
+                <span class="ticket-label">Movie</span>
+                <span class="ticket-value" id="modal-movie"></span>
+            </div>
+            <div class="ticket-row">
+                <span class="ticket-label">Show</span>
+                <span class="ticket-value" id="modal-show-info"></span>
+            </div>
+            <div class="ticket-row">
+                <span class="ticket-label">Seats</span>
+                <span class="ticket-value" id="modal-seats"></span>
+            </div>
+            <div class="ticket-divider"></div>
+            <div class="ticket-row total-row">
+                <span class="ticket-label">Total Paid</span>
+                <span class="ticket-value highlight-amount" id="modal-amount"></span>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="primary-btn" onclick="app.closeModal()">🎉 Awesome!</button>
+            <button class="secondary-btn" onclick="window.print()">🖨️ Print Ticket</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================== ADMIN PANEL MODAL ======================== -->
+<div id="admin-modal" class="modal hidden">
+    <div class="modal-content admin-modal-content">
+        <button class="modal-close-btn" onclick="adminPanel.close()">✕</button>
+        <h2>⚙️ Admin Panel</h2>
+        <div class="admin-tabs">
+            <button class="admin-tab-btn active" onclick="adminPanel.showTab('add-movie')">Add Movie</button>
+            <button class="admin-tab-btn" onclick="adminPanel.showTab('view-bookings')">All Bookings</button>
+        </div>
+        <div id="admin-add-movie" class="admin-tab-content active">
+            <form id="add-movie-form" onsubmit="adminPanel.addMovie(event)">
+                <div class="form-group">
+                    <label>Movie Name</label>
+                    <input type="text" id="admin-movie-name" placeholder="e.g. Kalki 2898 AD" required>
+                </div>
+                <div class="form-group">
+                    <label>Duration (mins)</label>
+                    <input type="number" id="admin-movie-duration" placeholder="e.g. 181" required>
+                </div>
+                <div class="form-group">
+                    <label>Language</label>
+                    <input type="text" id="admin-movie-lang" placeholder="e.g. Telugu, Hindi" required>
+                </div>
+                <div class="form-group">
+                    <label>Poster URL</label>
+                    <input type="text" id="admin-movie-poster" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <input type="text" id="admin-movie-genre" placeholder="e.g. Action, Sci-Fi">
+                </div>
+                <div class="form-group">
+                    <label>Rating</label>
+                    <input type="text" id="admin-movie-rating" placeholder="e.g. UA, A">
+                </div>
+                <button type="submit" class="primary-btn">➕ Add Movie</button>
+            </form>
+        </div>
+        <div id="admin-view-bookings" class="admin-tab-content">
+            <div id="admin-bookings-list">Loading...</div>
+        </div>
+        <div class="admin-success-msg hidden" id="admin-success">✅ Movie added successfully!</div>
+    </div>
+</div>
+
+<!-- ======================== TEMPLATES ======================== -->
+
+<!-- Home Template -->
+<template id="home-template">
+    <section class="home-view">
+        <!-- Hero Banner -->
+        <div class="hero-banner" id="hero-banner">
+            <div class="hero-slides" id="hero-slides"></div>
+            <div class="hero-dots" id="hero-dots"></div>
+            <button class="hero-nav hero-prev" onclick="heroSlider.prev()">&#8249;</button>
+            <button class="hero-nav hero-next" onclick="heroSlider.next()">&#8250;</button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-tabs" id="filter-tabs">
+                <button class="filter-tab active" data-genre="All">All</button>
+                <button class="filter-tab" data-genre="Action">Action</button>
+                <button class="filter-tab" data-genre="Sci-Fi">Sci-Fi</button>
+                <button class="filter-tab" data-genre="Drama">Drama</button>
+                <button class="filter-tab" data-genre="Thriller">Thriller</button>
+            </div>
+            <div class="sort-control">
+                <label>Sort by</label>
+                <select id="sort-select">
+                    <option value="default">Default</option>
+                    <option value="name">Name A–Z</option>
+                    <option value="duration">Duration</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Now Showing -->
+        <div class="section-header">
+            <h2>Now Showing</h2>
+            <span class="section-tag">🔴 LIVE</span>
+        </div>
+        <div class="movie-grid" id="movie-grid">
+            <!-- skeleton loaders -->
+            <div class="movie-card skeleton"></div>
+            <div class="movie-card skeleton"></div>
+            <div class="movie-card skeleton"></div>
+        </div>
+
+        <!-- Coming Soon -->
+        <div class="section-header" style="margin-top:3rem">
+            <h2>Coming Soon</h2>
+        </div>
+        <div class="movie-grid coming-soon-grid" id="coming-soon-grid">
+            <div class="movie-card skeleton"></div>
+            <div class="movie-card skeleton"></div>
+        </div>
+    </section>
+</template>
+
+<!-- Movie Details Template -->
+<template id="movie-details-template">
+    <section class="movie-details-view">
+        <button class="back-btn" id="back-home-btn">← Back to Movies</button>
+        <div class="movie-backdrop" id="movie-backdrop"></div>
+        <div class="movie-hero-card">
+            <img id="detail-poster" src="" alt="Movie Poster" class="detail-poster">
+            <div class="movie-hero-info">
+                <div class="movie-badges">
+                    <span class="badge badge-rating" id="detail-rating">UA</span>
+                    <span class="badge badge-lang" id="detail-language"></span>
+                    <span class="badge badge-genre" id="detail-genre">Action</span>
+                </div>
+                <h1 id="detail-title"></h1>
+                <p class="meta-line">⏱ <span id="detail-duration"></span> mins &nbsp;|&nbsp; 🗓 <span id="detail-date">2026</span></p>
+                <p class="movie-description" id="detail-description">An epic cinematic experience that takes you on an unforgettable journey.</p>
+                <div class="rating-stars" id="detail-stars">★★★★☆</div>
+                <button class="primary-btn book-now-btn" onclick="document.querySelector('.shows-section').scrollIntoView({behavior:'smooth'})">🎫 Book Tickets</button>
+            </div>
+        </div>
+
+        <!-- Date Row -->
+        <div class="shows-section">
+            <h2>Select Date & Show</h2>
+            <div class="date-tabs" id="date-tabs"></div>
+            <div class="show-list" id="show-list">
+                <p class="loading-text">Loading shows...</p>
+            </div>
+        </div>
+    </section>
+</template>
+
+<!-- Seat Selection Template -->
+<template id="seat-selection-template">
+    <section class="seat-selection-view">
+        <button class="back-btn" id="back-to-movie-btn">← Back to Shows</button>
+        <div class="show-info-bar" id="show-info-bar"></div>
+
+        <div class="seat-layout-wrapper">
+            <div class="screen-container">
+                <div class="screen-glow"></div>
+                <div class="screen">SCREEN</div>
+            </div>
+
+            <div class="seat-category-labels" id="seat-category-labels"></div>
+            <div class="seats-grid" id="seats-grid">
+                <p class="loading-text">Loading seats...</p>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item"><div class="seat-demo available"></div><span>Available</span></div>
+                <div class="legend-item"><div class="seat-demo booked"></div><span>Booked</span></div>
+                <div class="legend-item"><div class="seat-demo selected"></div><span>Selected</span></div>
+                <div class="legend-item"><div class="seat-demo premium"></div><span>Premium</span></div>
+            </div>
+        </div>
+
+        <!-- Floating Sticky Booking Panel -->
+        <div class="booking-panel" id="booking-panel">
+            <div class="panel-seat-info">
+                <span class="panel-label">Selected Seats</span>
+                <span class="panel-seats" id="panel-selected-seats">None</span>
+            </div>
+            <div class="panel-price-info">
+                <span class="panel-label">Total</span>
+                <span class="panel-price" id="panel-total">₹0</span>
+            </div>
+            <button class="primary-btn panel-book-btn" id="panel-book-btn" disabled onclick="app.openBookingForm()">Proceed to Book</button>
+        </div>
+    </section>
+</template>
+
+<!-- Booking Form Template -->
+<template id="booking-form-template">
+    <section class="booking-form-view">
+        <button class="back-btn" id="back-to-seats-btn">← Change Seats</button>
+        <div class="booking-form-layout">
+            <!-- Order Summary -->
+            <div class="order-summary glass-panel">
+                <h3>🎟 Order Summary</h3>
+                <div class="summary-movie-info" id="summary-movie-info"></div>
+                <div class="summary-rows" id="summary-rows"></div>
+                <div class="summary-total">
+                    <span>Total Amount</span>
+                    <strong id="summary-grand-total"></strong>
+                </div>
+                <div class="convenience-fee">
+                    <span>Convenience Fee</span>
+                    <span id="summary-conv-fee"></span>
+                </div>
+                <div class="summary-total grand">
+                    <span>Grand Total</span>
+                    <strong id="summary-final"></strong>
+                </div>
+            </div>
+
+            <!-- Customer Details Form -->
+            <div class="customer-form glass-panel">
+                <h3>👤 Your Details</h3>
+                <form id="customer-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="customer-name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" id="customer-phone" placeholder="10-digit mobile number" maxlength="10" required pattern="[0-9]{10}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email (Optional)</label>
+                        <input type="email" id="customer-email" placeholder="For booking confirmation">
+                    </div>
+                    <div class="payment-section">
+                        <h4>💳 Payment Method</h4>
+                        <div class="payment-options">
+                            <label class="payment-opt selected"><input type="radio" name="payment" value="upi" checked> UPI</label>
+                            <label class="payment-opt"><input type="radio" name="payment" value="card"> Card</label>
+                            <label class="payment-opt"><input type="radio" name="payment" value="netbanking"> Net Banking</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="primary-btn" id="confirm-booking-btn">💰 Pay & Confirm</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</template>
+
+<!-- My Tickets Template -->
+<template id="my-tickets-template">
+    <section class="my-tickets-view">
+        <div class="my-tickets-header">
+            <h1>🎟 My Tickets</h1>
+            <p>All your booked movie tickets in one place</p>
+        </div>
+        <div id="tickets-list">
+            <!-- tickets rendered by JS -->
+        </div>
+    </section>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
+

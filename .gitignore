@@ -1,0 +1,13 @@
+# Node modules - too large, reinstall with: npm install
+backend/node_modules/
+
+# SQLite auto-generated database file
+backend/cinema.db
+
+# Windows junk files
+Thumbs.db
+Desktop.ini
+
+# VS Code folder (optional)
+.vscode/
+	
